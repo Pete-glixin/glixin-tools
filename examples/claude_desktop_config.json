@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "glixin-agent-control-plane": {
+      "command": "python",
+      "args": ["C:\\Users\\pgstr\\dev\\glixin-tools\\mcp_server.py"],
+      "env": {
+        "GLIXIN_API_KEY": "your-glixin-api-key",
+        "GLIXIN_BASE_URL": "https://api.glixin.com/v1"
+      }
+    }
+  }
+}

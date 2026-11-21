@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "glixin-tools"
-version = "0.2.0"
-description = "Lightweight Python client for Glixin Sovereign PE, SPD, and SWD APIs"
+version = "0.2.1"
+description = "Glixin Agent Control Plane client and FastMCP tools for PE, SPD, and SWD APIs"
 readme = "README.md"
 requires-python = ">=3.8"
 dependencies = [
@@ -16,3 +16,7 @@ dependencies = [
 Homepage = "https://glixin.com/"
 Repository = "https://github.com/Pete-glixin/glixin-tools"
 Documentation = "https://glixin.com/"
+
+[tool.setuptools.packages.find]
+include = ["glixin*"]
+exclude = ["tests*", "examples*", "openapi*"]

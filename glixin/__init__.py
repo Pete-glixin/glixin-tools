@@ -1,3 +1,3 @@
-from .client import GlixinClient
+from .client import GlixinClient, MARKETPLACE_URLS
 
-__all__ = ["GlixinClient"]
+__all__ = ["GlixinClient", "MARKETPLACE_URLS"]
