@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "glixin-tools"
-version = "0.2.1"
-description = "Glixin Agent Control Plane client and FastMCP tools for PE, SPD, and SWD APIs"
+version = "0.3.0"
+description = "Glixin Agent Control Plane (ACP) client and FastMCP tools for PE, SPD, SWD, and Iron-Gate APIs"
 readme = "README.md"
 requires-python = ">=3.8"
 dependencies = [

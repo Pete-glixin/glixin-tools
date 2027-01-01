@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 import os
 import requests
 
@@ -5,6 +7,8 @@ MARKETPLACE_URLS = {
     "pe": "https://aws.amazon.com/marketplace/pp/prodview-jle7quyifzwj4",
     "spd": "https://aws.amazon.com/marketplace/seller-profile?id=prodview-glixin-spd",
     "swd": "https://aws.amazon.com/marketplace/seller-profile?id=prodview-glixin-swd",
+    "iron_gate": "https://aws.amazon.com/marketplace/seller-profile?id=prodview-glixin-iron-gate",
+    "acp": "https://aws.amazon.com/marketplace/seller-profile?id=prodview-glixin-acp",
     "seller_profile": "https://aws.amazon.com/marketplace/management/contact-us/",
 }
 
@@ -111,6 +115,25 @@ class GlixinClient:
             sim_builder=_simulate,
         )
 
+    def iron_gate_check(self, agent_class: str, action_data: dict) -> dict:
+        """Iron-Gate API: Deterministic pre-execution AI agent guardrails (ACCEPT / BLOCK)."""
+        def _simulate():
+            return {
+                "status": "success_simulated",
+                "decision": "ACCEPT",
+                "agent_class": agent_class,
+                "zero_retention": True,
+                "tokens_metered": 20,
+            }
+
+        return self._post_with_fallback(
+            "/iron-gate/check",
+            {"agent_class": agent_class, "action": action_data},
+            service="iron_gate",
+            timeout=5,
+            sim_builder=_simulate,
+        )
+
     def governed_turn(
         self,
         prompt: str,
@@ -118,8 +141,10 @@ class GlixinClient:
         url_target: str | None = None,
         policy: str = "standard",
         service_level: str = "Bronze",
+        agent_class: str | None = None,
+        action_data: dict | None = None,
     ) -> dict:
-        """Composite 3-API control plane turn: Business PE -> SWD (optional) -> SPD."""
+        """Composite Glixin Agent Control Plane turn: Business PE -> Iron-Gate (optional) -> SWD (optional) -> SPD."""
         tx_payload = transaction_data if transaction_data is not None else {"action": "agent_turn", "policy": policy}
         pe_result = self.screen_transaction(transaction_data=tx_payload, service_level=service_level)
         if pe_result.get("decision") == "BLOCK":
@@ -128,6 +153,17 @@ class GlixinClient:
                 "decision": "BLOCK",
                 "pe": pe_result,
             }
+
+        iron_gate_result = None
+        if agent_class and action_data is not None:
+            iron_gate_result = self.iron_gate_check(agent_class=agent_class, action_data=action_data)
+            if iron_gate_result.get("decision") == "BLOCK":
+                return {
+                    "status": "blocked_by_iron_gate" if iron_gate_result.get("status") != "subscription_required" else "subscription_required",
+                    "decision": "BLOCK",
+                    "pe": pe_result,
+                    "iron_gate": iron_gate_result,
+                }
 
         swd_result = self.extract_website(url_target=url_target) if url_target else None
         enriched_prompt = prompt
@@ -140,6 +176,7 @@ class GlixinClient:
             "status": "completed",
             "decision": "ACCEPT",
             "pe": pe_result,
+            "iron_gate": iron_gate_result,
             "swd": swd_result,
             "spd": spd_result,
             "governed_prompt": spd_result.get("dehydrated_prompt", enriched_prompt),

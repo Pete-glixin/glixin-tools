@@ -37,6 +37,14 @@ def extract_website(url_target: str) -> str:
 
 
 @mcp.tool()
+def iron_gate_check(agent_class: str, action_json: str) -> str:
+    """Run deterministic pre-execution AI agent guardrails (ACCEPT / BLOCK) via Iron-Gate."""
+    action_data = json.loads(action_json)
+    response = client.iron_gate_check(agent_class=agent_class, action_data=action_data)
+    return json.dumps(response, indent=2)
+
+
+@mcp.tool()
 def glixin_governed_turn(
     prompt: str,
     policy: str = "standard",
@@ -44,7 +52,7 @@ def glixin_governed_turn(
     url_target: str | None = None,
     transaction_json: str | None = None,
 ) -> str:
-    """Run the composite 3-API Glixin Agent Control Plane turn (Business PE -> SWD -> SPD)."""
+    """Run the composite Glixin Agent Control Plane turn (Business PE -> SWD -> SPD)."""
     tx_data = json.loads(transaction_json) if transaction_json else None
     result = client.governed_turn(
         prompt=prompt,
